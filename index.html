@@ -773,7 +773,7 @@ function renderExplore(w, h, linksGroup, nodesGroup, zoom, svg) {
 
   const rightH = d3.hierarchy({ person: focus, children: fam.right }); layout(rightH);
   const leftH = d3.hierarchy({ person: focus, children: fam.left }); layout(leftH);
-  leftH.each(d => { d.y = -d.y; d.back = true; });
+  leftH.each(d => { d.y = -d.y * (mobile ? 1 : 1.25); d.back = true; });   // extra room: labels on this side are longer
 
   const shown = new Set(nodes_ids(rightH, leftH));
   const hasMore = id => {
