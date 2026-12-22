@@ -104,6 +104,56 @@
   .auth-banner a { color: var(--gold); cursor: pointer; text-decoration: none; letter-spacing: 0.03em; }
   .auth-banner a:hover { text-decoration: underline; }
 
+  /* ── Explore view (search + focused family) ─────────────────── */
+  .search-wrap { position: relative; width: 230px; }
+  .search-wrap input { width: 100%; background: var(--surface); border: 0.5px solid var(--border); border-radius: 100px; padding: 0.45rem 1rem; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.82rem; outline: none; transition: border-color 0.2s; }
+  .search-wrap input:focus { border-color: var(--gold); }
+  .search-wrap input::placeholder { color: var(--muted); }
+  .search-results { position: absolute; top: calc(100% + 6px); left: 0; right: 0; min-width: 240px; background: var(--surface); border: 0.5px solid var(--border); border-radius: 12px; overflow: hidden; display: none; z-index: 400; box-shadow: 0 12px 32px rgba(0,0,0,0.25); max-height: 60vh; overflow-y: auto; text-align: left; }
+  .search-results.show { display: block; }
+  .search-item { padding: 0.55rem 0.9rem; cursor: pointer; border-bottom: 0.5px solid var(--border); display: flex; align-items: center; gap: 0.6rem; }
+  .search-item:last-child { border-bottom: none; }
+  .search-item.active, .search-item:hover { background: var(--gold-dim); }
+  .search-item .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .search-item .s-name { font-size: 0.86rem; color: var(--text); }
+  .search-item .s-sub { font-size: 0.72rem; color: var(--muted); }
+  .search-empty { padding: 0.7rem 0.9rem; font-size: 0.8rem; color: var(--muted); }
+
+  #explore-landing { display: none; height: 100%; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1.5rem; gap: 0.9rem; }
+  #explore-landing h2 { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 2.2rem; color: var(--gold); }
+  #explore-landing p { color: var(--muted); font-size: 0.9rem; max-width: 420px; line-height: 1.5; }
+  #explore-landing .search-wrap { width: min(420px, 90vw); margin-top: 0.5rem; }
+  #explore-landing .search-wrap input { padding: 0.85rem 1.3rem; font-size: 1rem; }
+  .landing-starts { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; align-items: center; font-size: 0.8rem; color: var(--muted); margin-top: 0.5rem; max-width: 520px; }
+  .kin-chip { background: var(--gold-dim); color: var(--text); border: 0.5px solid var(--border); border-radius: 100px; padding: 0.28rem 0.7rem; font-size: 0.76rem; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+  .kin-chip:hover { border-color: var(--gold); color: var(--gold); }
+
+  .explore-hint { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%); z-index: 90; font-size: 0.74rem; color: var(--muted); display: none; white-space: nowrap; }
+  body.explore-focus .explore-hint { display: block; }
+  body.explore-focus .birthday-panel { display: none; }
+
+  .xnode { cursor: pointer; }
+  .xnode text { font-family: 'DM Sans', sans-serif; font-size: 13px; }
+  .xnode .xname { fill: var(--text); }
+  .xnode .xrel { fill: var(--muted); font-size: 11.5px; }
+  .xnode.dead .xname, .xnode.unknown .xname { fill: var(--muted); }
+  .xnode.unknown .xname { font-style: italic; }
+  .xnode.focus .xname { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 600; }
+  .xnode.focus .xrel { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .xnode:not(.focus):hover .xname { fill: var(--gold); }
+  .xnode .more-ring { fill: none; stroke-width: 1.2; opacity: 0.55; }
+  #nodes-group, #links-group { transition: opacity 0.25s; }
+
+  .detail-panel { max-height: calc(100vh - 110px); overflow-y: auto; }
+  .detail-value a { color: var(--gold); text-decoration: none; }
+  .detail-value a:hover { text-decoration: underline; }
+  .detail-value { text-align: right; overflow-wrap: anywhere; }
+  .detail-label { flex-shrink: 0; margin-right: 0.75rem; }
+  #detail-kin { margin-top: 1rem; }
+  .kin-group { margin-bottom: 0.6rem; }
+  .kin-group-label { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.35rem; }
+  .kin-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+
   body.light {
     --bg: #f5f0e8;
     --surface: #ffffff;
@@ -124,7 +174,19 @@
   @media (max-width: 768px) {
 
     /* Nav */
-    nav { padding: 0.75rem 1rem; gap: 0.5rem; flex-wrap: wrap; }
+    header { padding: 0.6rem 0.75rem; gap: 0.4rem; flex-wrap: wrap; }
+    .header-controls { width: 100%; }
+    .header-controls .search-wrap { flex: 1 1 100%; width: auto; order: -1; }
+    .search-wrap input { font-size: 16px; } /* stops iOS zooming on focus */
+    .explore-hint { display: none !important; }
+    body.explore-focus .legend { display: none; }
+    body.explore-focus .detail-panel { max-height: 46vh; }
+    .detail-panel.show { display: flex; flex-direction: column; }
+    .detail-panel > .detail-row, .detail-panel > #btn-focus, .detail-panel > div:last-child { order: 2; }
+    .detail-avatar { display: none; }
+    .detail-rel { margin-bottom: 0.25rem; }
+    #explore-landing { justify-content: flex-start; padding-top: 3rem; }
+    #explore-landing h2 { font-size: 1.7rem; }
     .header-title { font-size: 1rem; }
     .header-title span { font-size: 0.65rem; }
     .header-controls { gap: 0.4rem; flex-wrap: wrap; }
@@ -133,7 +195,7 @@
     .auth-banner { font-size: 0.7rem; }
 
     /* Tree container — full height minus nav */
-    #tree-container { padding-top: 70px; }
+    #tree-container { padding-top: 132px; }
 
     /* Legend — smaller, bottom left, more compact */
     .legend { bottom: 1rem; left: 0.75rem; gap: 0.3rem; }
@@ -193,13 +255,18 @@
 </div>
 
 <header>
-  <div class="header-title">
+  <div class="header-title" onclick="goHome()" style="cursor:pointer" title="Back to search">
     Bettadapura Thangli Family Tree
     <span>Our Roots &amp; Branches</span>
   </div>
   <div class="header-controls">
+    <div class="search-wrap">
+      <input type="search" id="search-input" placeholder="🔍 Search a name…" autocomplete="off" aria-label="Search for a family member">
+      <div class="search-results" id="search-results"></div>
+    </div>
+    <button class="btn-toggle active" id="btn-explore" onclick="setView('explore')">Explore</button>
+    <button class="btn-toggle" id="btn-tree" onclick="setView('tree')">Full Tree</button>
     <button class="btn-toggle" id="btn-radial" onclick="setView('radial')">Radial</button>
-    <button class="btn-toggle active" id="btn-tree" onclick="setView('tree')">Top-Down</button>
     <div class="auth-banner" id="auth-banner"><span>👁 Guest</span><a onclick="showLoginModal()">Sign in</a></div>
     <button class="btn-add" onclick="showAddModal()">+ Add Person</button>
     <button class="btn-toggle" id="btn-theme" onclick="toggleTheme()" title="Toggle light/dark mode">🌙</button>
@@ -216,7 +283,18 @@
     </g>
   </svg>
   <div id="outline-view" style="display:none; padding:1.5rem 2rem; overflow-y:auto; height:100%;"></div>
+  <div id="explore-landing">
+    <h2>Find someone in the family</h2>
+    <p>Type a name or nickname to see that person, their parents, spouse, siblings and children — then click any relative to keep exploring.</p>
+    <div class="search-wrap">
+      <input type="search" id="landing-search-input" placeholder="Who are you looking for?" autocomplete="off" aria-label="Search for a family member">
+      <div class="search-results" id="landing-search-results"></div>
+    </div>
+    <div class="landing-starts" id="landing-starts"></div>
+  </div>
 </div>
+
+<div class="explore-hint">Click any name to move the tree to them · ringed dots have more family to explore</div>
 
 <div class="legend">
   <div class="legend-item"><div class="legend-dot" style="background:var(--bettadapura)"></div>Bettadapura side</div>
@@ -242,6 +320,8 @@
   <div class="detail-row"><span class="detail-label">Contact</span><span class="detail-value" id="detail-contact">—</span></div>
   <div class="detail-row"><span class="detail-label">Email</span><span class="detail-value" id="detail-email">—</span></div>
   <div class="detail-row"><span class="detail-label">Notes</span><span class="detail-value" id="detail-notes">—</span></div>
+  <div id="detail-kin"></div>
+  <button class="btn-edit" id="btn-focus" onclick="focusPerson(currentEditPerson.id)" style="display:none;">🔍 Explore from here</button>
   <div style="display:flex; gap:0.5rem; margin-top:1rem;">
     <button class="btn-edit" id="btn-edit" onclick="showEditModal()" style="flex:1;">✏️ Edit</button>
     <button class="btn-edit" id="btn-add-under" onclick="showAddUnderModal()" style="flex:1; background:rgba(92,184,92,0.1); color:#4caf7d; border-color:rgba(76,175,61,0.3);">+ Add</button>
@@ -369,9 +449,12 @@ const SUPABASE_URL = 'https://bzfjdngbjpjrrrpvlytl.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ6ZmpkbmdianBqcnJycHZseXRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0MzkxOTcsImV4cCI6MjA5MTAxNTE5N30.2w9HqvH8e24vekayNS1JStUIMRrxwh25yjw5zoJy-OI';
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-let currentView = 'tree';
+let currentView = 'explore';
 let allPeople = [];
 let simulation;
+let focusId = null;       // person at the centre of the Explore view
+let peopleById = {};
+let kin = {};             // id -> { parents, children, spouses, siblings, others, linkedFrom }
 
 
 
@@ -380,7 +463,9 @@ async function init() {
   if (error) { console.error(error); }
   allPeople = data || [];
   populateParentDropdown();
-  renderTree();
+  attachSearch('search-input', 'search-results');
+  attachSearch('landing-search-input', 'landing-search-results');
+  route();
   renderBirthdays();
   document.getElementById('loading').style.display = 'none';
 }
@@ -413,6 +498,14 @@ function buildHierarchy() {
 }
 
 function renderTree() {
+  buildKin();
+  const exploring = currentView === 'explore';
+  const focused = exploring && !!peopleById[focusId];
+  document.body.classList.toggle('explore-focus', focused);
+  document.getElementById('tree-svg').style.display = (exploring && !focused) ? 'none' : 'block';
+  document.getElementById('explore-landing').style.display = (exploring && !focused) ? 'flex' : 'none';
+  if (exploring && !focused) { renderLandingStarts(); return; }
+
   const svg = d3.select('#tree-svg');
   const w = svg.node().clientWidth || window.innerWidth;
   const h = svg.node().clientHeight || window.innerHeight - 60;
@@ -430,7 +523,9 @@ function renderTree() {
   const zoom = d3.zoom().scaleExtent([0.2, 3]).on('zoom', e => zoomGroup.attr('transform', e.transform));
   svg.call(zoom);
 
-  if (currentView === 'radial') {
+  if (currentView === 'explore') {
+    renderExplore(w, h, linksGroup, nodesGroup, zoom, svg);
+  } else if (currentView === 'radial') {
     renderRadial(root, w, h, linksGroup, nodesGroup, zoom, svg);
   } else {
     renderTopDown(root, w, h, linksGroup, nodesGroup, zoom, svg);
@@ -577,10 +672,360 @@ function renderTopDown(root, w, h, linksGroup, nodesGroup, zoom, svg) {
     })
     .style('transition', 'fill 0.15s');
 }
+
+// ── Explore view ────────────────────────────────────────────────
+// The database stores each person as a child of one "parent" row, with a
+// relationship word relative to that row (Son, Wife, Father …). Here we turn
+// that into real kinship links so any person can sit at the centre.
+
+const PLACEHOLDER_NAMES = ['Son','Daughter','Husband','Wife','Father','Mother','Brother','Sister'];
+function isPlaceholder(p) { return PLACEHOLDER_NAMES.includes(p.name); }
+function displayName(p) {
+  if (isPlaceholder(p)) return '? Unknown';
+  return p.name + (p.nickname ? ` (${p.nickname})` : '');
+}
+
+function classifyRel(rel) {
+  const r = (rel || '').toLowerCase().trim();
+  if (!r) return 'other';
+  if (/in-?law|grand|great|step|uncle|aunt|cousin|niece|nephew/.test(r)) return 'other';
+  if (/husband|wife|spouse|partner/.test(r)) return 'spouse';
+  if (/\b(father|mother|parent)\b/.test(r)) return 'parent';
+  if (/brother|sister|sibling/.test(r)) return 'sibling';
+  if (/\b(son|daughter|child|kid)\b/.test(r)) return 'child';
+  return 'other';
+}
+
+function gender(p) {
+  const r = (p.relationship || '').toLowerCase();
+  if (/daughter|wife|mother|sister|matriarch|aunt|niece/.test(r)) return 'f';
+  if (/son\b|husband|father|brother|patriarch|uncle|nephew/.test(r)) return 'm';
+  return null;
+}
+function byGender(p, m, f, n) { const g = gender(p); return g === 'm' ? m : g === 'f' ? f : n; }
+
+function buildKin() {
+  peopleById = {}; kin = {};
+  allPeople.forEach(p => {
+    peopleById[p.id] = p;
+    kin[p.id] = { parents: [], children: [], spouses: [], siblings: [], others: [], linkedFrom: [] };
+  });
+  const add = (arr, id) => { if (!arr.includes(id)) arr.push(id); };
+  const marry = (a, b) => { add(kin[a].spouses, b); add(kin[b].spouses, a); };
+  const parentChild = [];
+  const declaredParents = {};
+
+  allPeople.forEach(n => {
+    const p = n.parent_id && peopleById[n.parent_id];
+    if (!p) return;
+    const t = classifyRel(n.relationship);
+    if (t === 'spouse') marry(p.id, n.id);
+    else if (t === 'parent') { parentChild.push([n.id, p.id]); (declaredParents[p.id] = declaredParents[p.id] || []).push(n); }
+    else if (t === 'sibling') { add(kin[p.id].siblings, n.id); add(kin[n.id].siblings, p.id); }
+    else if (t === 'child') parentChild.push([p.id, n.id]);
+    else { add(kin[p.id].others, n.id); add(kin[n.id].linkedFrom, p.id); }
+  });
+
+  // A Father and a Mother entered for the same person (same family side) are a couple
+  Object.values(declaredParents).forEach(list => {
+    const bySide = {};
+    list.forEach(n => (bySide[n.side || ''] = bySide[n.side || ''] || []).push(n));
+    Object.values(bySide).forEach(g => {
+      if (g.length === 2 && gender(g[0]) && gender(g[1]) && gender(g[0]) !== gender(g[1])) marry(g[0].id, g[1].id);
+    });
+  });
+
+  // Children belong to both partners when a person has exactly one spouse on record
+  const link = (a, c) => { if (a !== c) { add(kin[a].children, c); add(kin[c].parents, a); } };
+  parentChild.forEach(([a, c]) => {
+    link(a, c);
+    if (kin[a].spouses.length === 1) link(kin[a].spouses[0], c);
+  });
+}
+
+function siblingsOf(id) {
+  const out = [...kin[id].siblings];
+  kin[id].parents.forEach(pid => kin[pid].children.forEach(c => { if (c !== id && !out.includes(c)) out.push(c); }));
+  return out;
+}
+
+function spouseLabel(s, f) {   // label for s when f is at the centre
+  if (s.parent_id === f.id && classifyRel(s.relationship) === 'spouse') return s.relationship;
+  const stored = (f.parent_id === s.id && classifyRel(f.relationship) === 'spouse') ? f.relationship.toLowerCase() : '';
+  const ex = /\bex\b|former/.test(stored) ? 'Ex-' : '';
+  let g = gender(s);
+  if (!g && stored) g = /wife/.test(stored) ? 'm' : /husband/.test(stored) ? 'f' : null;
+  return ex + (g === 'm' ? 'Husband' : g === 'f' ? 'Wife' : 'Spouse');
+}
+
+function buildFocusFamily(focus) {
+  const k = kin[focus.id];
+  const seen = new Set([focus.id]);
+  const take = ids => ids.filter(id => peopleById[id] && !seen.has(id));
+  const mk = (id, label, extra) => { seen.add(id); return Object.assign({ person: peopleById[id], label, children: [] }, extra || {}); };
+  const sideNames = { bettadapura: 'Bettadapura', thangli: 'Thangli', banerjee: 'Banerjee' };
+
+  // Back: parents, then grandparents
+  const left = take(k.parents).map(id => {
+    const p = peopleById[id];
+    const couple = /&|\band\b/i.test(p.name);   // e.g. a joint "Raman & Saroja" entry
+    let label = (p.parent_id === focus.id && classifyRel(p.relationship) === 'parent') ? p.relationship : couple ? 'Parents' : byGender(p, 'Father', 'Mother', 'Parent');
+    if (k.parents.length > 2 && sideNames[p.side]) label += ` · ${sideNames[p.side]} side`;
+    return mk(id, label);
+  });
+  take(k.linkedFrom).forEach(id => left.push(mk(id, 'Relative')));
+
+  // Forward: spouse, children, siblings, anyone else attached to this person
+  const right = [];
+  take(k.spouses).forEach(id => right.push(mk(id, spouseLabel(peopleById[id], focus))));
+  const kids = take(k.children).map(id => {
+    const c = peopleById[id];
+    const stored = classifyRel(c.relationship) === 'child' && (c.parent_id === focus.id || k.spouses.includes(c.parent_id));
+    return mk(id, stored ? c.relationship : byGender(c, 'Son', 'Daughter', 'Child'));
+  });
+  right.push(...kids);
+  take(siblingsOf(focus.id)).forEach(id => {
+    const s = peopleById[id];
+    const stored = s.parent_id === focus.id && classifyRel(s.relationship) === 'sibling';
+    right.push(mk(id, stored ? s.relationship : byGender(s, 'Brother', 'Sister', 'Sibling'), { dashed: true }));
+  });
+  take(k.others).forEach(id => right.push(mk(id, peopleById[id].relationship || 'Relative')));
+
+  // Second step out
+  left.forEach(n => {
+    if (n.label === 'Relative') return;
+    take(kin[n.person.id].parents).forEach(id => n.children.push(mk(id, /&|\band\b/i.test(peopleById[id].name) ? 'Grandparents' : byGender(peopleById[id], 'Grandfather', 'Grandmother', 'Grandparent'))));
+  });
+  kids.forEach(n => {
+    const ck = kin[n.person.id];
+    take(ck.spouses).forEach(id => {
+      const s = peopleById[id];
+      let g = gender(s);
+      if (!g) g = gender(n.person) === 'm' ? 'f' : gender(n.person) === 'f' ? 'm' : null;
+      const ex = /\bex\b|former/i.test(spouseLabel(s, n.person)) ? 'Ex-' : '';
+      n.children.push(mk(id, ex + (g === 'm' ? 'Son-in-law' : g === 'f' ? 'Daughter-in-law' : "Child's spouse")));
+    });
+    take(ck.children).forEach(id => n.children.push(mk(id, byGender(peopleById[id], 'Grandson', 'Granddaughter', 'Grandchild'))));
+  });
+
+  return { left, right };
+}
+
+function renderExplore(w, h, linksGroup, nodesGroup, zoom, svg) {
+  const focus = peopleById[focusId];
+  const fam = buildFocusFamily(focus);
+  const mobile = w <= 768;
+  const colGap = mobile ? 115 : 250;
+  if (mobile) [...fam.left, ...fam.right].forEach(n => n.children = []);   // phones: one step each way
+  const layout = d3.tree().nodeSize([30, colGap]).separation((a, b) => (!!a.data.dashed !== !!b.data.dashed) ? 2.2 : (a.parent === b.parent ? 1 : 1.6));
+
+  const rightH = d3.hierarchy({ person: focus, children: fam.right }); layout(rightH);
+  const leftH = d3.hierarchy({ person: focus, children: fam.left }); layout(leftH);
+  leftH.each(d => { d.y = -d.y; d.back = true; });
+
+  const shown = new Set(nodes_ids(rightH, leftH));
+  const hasMore = id => {
+    const x = kin[id];
+    return [...x.parents, ...x.children, ...x.spouses, ...x.others, ...siblingsOf(id)].some(r => !shown.has(r));
+  };
+  const links = [...rightH.links(), ...leftH.links()];
+  const nodes = [...rightH.descendants(), ...leftH.descendants().slice(1)];
+
+  linksGroup.selectAll('path').data(links).join('path')
+    .attr('class', 'link')
+    .attr('d', d => {
+      const sx = d.source.y, sy = d.source.x, tx = d.target.y, ty = d.target.x, mx = (sx + tx) / 2;
+      return `M${sx},${sy} C${mx},${sy} ${mx},${ty} ${tx},${ty}`;
+    })
+    .attr('stroke', d => getColor(d.target.data.person.side))
+    .attr('stroke-width', 1.4)
+    .attr('stroke-dasharray', d => d.target.data.dashed ? '4 4' : null)
+    .attr('opacity', 0.55);
+
+  const node = nodesGroup.selectAll('g').data(nodes).join('g')
+    .attr('class', d => {
+      const p = d.data.person;
+      return 'xnode' + (d.depth === 0 ? ' focus' : '') + (p.is_alive === false ? ' dead' : '') + (isPlaceholder(p) ? ' unknown' : '');
+    })
+    .attr('transform', d => `translate(${d.y},${d.x})`)
+    .on('click', (e, d) => {
+      e.stopPropagation();
+      if (d.depth === 0) showDetail(d.data.person); else focusPerson(d.data.person.id);
+    });
+
+  node.append('circle')
+    .attr('r', d => d.depth === 0 ? 9 : 5)
+    .attr('fill', d => d.data.person.is_alive === false ? '#777' : getColor(d.data.person.side))
+    .attr('fill-opacity', d => d.data.person.is_alive === false ? 0.5 : 0.95);
+
+  node.filter(d => d.depth === 0 || hasMore(d.data.person.id)).append('circle')
+    .attr('class', 'more-ring')
+    .attr('r', d => d.depth === 0 ? 14 : 9)
+    .attr('stroke', d => getColor(d.data.person.side));
+
+  const text = node.append('text')
+    .attr('dy', d => d.depth === 0 ? -24 : '0.32em')
+    .attr('dx', d => d.depth === 0 ? 0 : (d.back ? -15 : 15))
+    .attr('text-anchor', d => d.depth === 0 ? 'middle' : (d.back ? 'end' : 'start'));
+  text.append('tspan').attr('class', 'xname').text(d => displayName(d.data.person));
+  text.filter(d => d.depth > 0 && d.data.label).append('tspan').attr('class', 'xrel').text(d => ' · ' + d.data.label);
+
+  // Generous click targets (the whole label, not just the dot)
+  node.each(function() {
+    const bb = this.getBBox();
+    d3.select(this).insert('rect', ':first-child')
+      .attr('x', bb.x - 6).attr('y', bb.y - 5).attr('width', bb.width + 12).attr('height', bb.height + 10)
+      .attr('fill', 'transparent');
+  });
+
+  // Fit the family into the space not covered by the details panel
+  const bb = d3.select('#zoom-group').node().getBBox();
+  const availW = mobile ? w : w - 300;
+  const availH = mobile ? h * 0.5 : h;
+  const s = Math.max(mobile ? 0.5 : 0.35, Math.min(1.15, (availW - 40) / bb.width, (availH - 70) / bb.height));
+  const tx = (availW - bb.width * s) / 2 - bb.x * s;
+  const ty = (availH - bb.height * s) / 2 - bb.y * s;
+  svg.call(zoom.transform, d3.zoomIdentity.translate(tx, ty).scale(s));
+
+  [linksGroup, nodesGroup].forEach(g => { g.style('opacity', 0); requestAnimationFrame(() => g.style('opacity', 1)); });
+}
+
+function nodes_ids(a, b) { return [...a.descendants(), ...b.descendants()].map(d => d.data.person.id); }
+
+function renderLandingStarts() {
+  const box = document.getElementById('landing-starts');
+  box.innerHTML = '';
+  const roots = allPeople.filter(p => !p.parent_id).slice(0, 4);
+  if (roots.length) box.appendChild(document.createTextNode('or start from'));
+  roots.forEach(p => box.appendChild(kinChip(p)));
+  const all = document.createElement('button');
+  all.className = 'kin-chip'; all.textContent = 'See the whole tree →';
+  all.onclick = () => setView('tree');
+  box.appendChild(all);
+}
+
+function kinChip(p) {
+  const b = document.createElement('button');
+  b.className = 'kin-chip';
+  b.textContent = displayName(p);
+  b.onclick = () => focusPerson(p.id);
+  return b;
+}
+
+function renderDetailKin(person) {
+  const box = document.getElementById('detail-kin');
+  box.innerHTML = '';
+  const k = kin[person.id];
+  if (!k) return;
+  [['Parents', k.parents], ['Spouse', k.spouses], ['Siblings', siblingsOf(person.id)], ['Children', k.children]].forEach(([label, ids]) => {
+    ids = ids.filter(id => peopleById[id]);
+    if (!ids.length) return;
+    const g = document.createElement('div'); g.className = 'kin-group';
+    const l = document.createElement('div'); l.className = 'kin-group-label'; l.textContent = label;
+    const c = document.createElement('div'); c.className = 'kin-chips';
+    ids.forEach(id => c.appendChild(kinChip(peopleById[id])));
+    g.appendChild(l); g.appendChild(c); box.appendChild(g);
+  });
+}
+
+function setLinkValue(elId, value, href) {
+  const el = document.getElementById(elId);
+  el.textContent = '';
+  if (!value) { el.textContent = '—'; return; }
+  const a = document.createElement('a');
+  a.href = href; a.textContent = value;
+  el.appendChild(a);
+}
+
+// ── Navigation: the focused person lives in the URL (#p=<id>) so the
+// browser Back button walks back through relatives and links can be shared.
+function focusPerson(id) {
+  const target = '#p=' + id;
+  if (location.hash === target) route(); else location.hash = target;
+}
+function goHome() {
+  currentView = 'explore';
+  if (location.hash && location.hash !== '#') location.hash = ''; else route();
+}
+function route() {
+  const m = location.hash.match(/^#p=(.+)$/);
+  focusId = m ? decodeURIComponent(m[1]) : null;
+  if (focusId) currentView = 'explore';
+  closeDetail();
+  setView(currentView);
+  const p = allPeople.find(x => String(x.id) === String(focusId));
+  if (p && currentView === 'explore') showDetail(p);
+}
+window.addEventListener('hashchange', route);
+
+// ── Search ──────────────────────────────────────────────────────
+function searchPeople(q) {
+  q = q.trim().toLowerCase();
+  if (!q) return [];
+  const scored = [];
+  allPeople.forEach(p => {
+    if (isPlaceholder(p)) return;
+    const name = (p.name || '').toLowerCase(), nick = (p.nickname || '').toLowerCase();
+    let score = -1;
+    if (name.startsWith(q) || nick.startsWith(q)) score = 0;
+    else if (name.split(/[\s(&]+/).some(w => w.startsWith(q))) score = 1;
+    else if (name.includes(q) || nick.includes(q)) score = 2;
+    if (score >= 0) scored.push({ p, score });
+  });
+  return scored.sort((a, b) => a.score - b.score || a.p.name.localeCompare(b.p.name)).slice(0, 10).map(x => x.p);
+}
+
+function attachSearch(inputId, resultsId) {
+  const input = document.getElementById(inputId);
+  const box = document.getElementById(resultsId);
+  let results = [], active = 0;
+
+  const choose = p => {
+    input.value = ''; box.classList.remove('show'); input.blur();
+    focusPerson(p.id);
+  };
+  const draw = () => {
+    box.innerHTML = '';
+    if (!input.value.trim()) { box.classList.remove('show'); return; }
+    if (!results.length) {
+      const e = document.createElement('div'); e.className = 'search-empty';
+      e.textContent = 'No one by that name yet';
+      box.appendChild(e);
+    }
+    results.forEach((p, i) => {
+      const row = document.createElement('div');
+      row.className = 'search-item' + (i === active ? ' active' : '');
+      const dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = getColor(p.side);
+      const txt = document.createElement('div');
+      const n = document.createElement('div'); n.className = 's-name'; n.textContent = displayName(p);
+      const sub = document.createElement('div'); sub.className = 's-sub';
+      const parent = peopleById[p.parent_id];
+      sub.textContent = parent && p.relationship ? `${p.relationship} of ${displayName(parent)}` : (p.relationship || '');
+      txt.appendChild(n); txt.appendChild(sub);
+      row.appendChild(dot); row.appendChild(txt);
+      row.addEventListener('mousedown', e => { e.preventDefault(); choose(p); });
+      box.appendChild(row);
+    });
+    box.classList.add('show');
+  };
+
+  input.addEventListener('input', () => { results = searchPeople(input.value); active = 0; draw(); });
+  input.addEventListener('focus', () => { if (input.value.trim()) { results = searchPeople(input.value); draw(); } });
+  input.addEventListener('blur', () => setTimeout(() => box.classList.remove('show'), 150));
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { active = Math.min(active + 1, results.length - 1); draw(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { active = Math.max(active - 1, 0); draw(); e.preventDefault(); }
+    else if (e.key === 'Enter' && results[active]) { choose(results[active]); }
+    else if (e.key === 'Escape') { input.value = ''; box.classList.remove('show'); input.blur(); }
+  });
+}
+
 function setView(view) {
   currentView = view;
+  document.getElementById('btn-explore').classList.toggle('active', view === 'explore');
   document.getElementById('btn-radial').classList.toggle('active', view === 'radial');
   document.getElementById('btn-tree').classList.toggle('active', view === 'tree');
+  document.getElementById('btn-focus').style.display = view === 'explore' ? 'none' : 'block';
   // Show SVG for radial, outline div for tree
   if (view === 'radial') {
     document.getElementById('tree-svg').style.display = 'block';
@@ -619,8 +1064,10 @@ function showDetail(person) {
   document.getElementById('detail-side').textContent = sides[person.side] || person.side || '—';
   document.getElementById('detail-alive').textContent = person.is_alive === false ? '✝ Deceased' : '✓ Alive';
   document.getElementById('detail-alive').style.color = person.is_alive === false ? '#e05c6e' : '#4caf7d';
-  document.getElementById('detail-contact').textContent = person.contact || '—';
-  document.getElementById('detail-email').textContent = person.email || '—';
+  setLinkValue('detail-contact', person.contact, 'tel:' + String(person.contact || '').replace(/[^+\d]/g, ''));
+  setLinkValue('detail-email', person.email, 'mailto:' + (person.email || ''));
+  renderDetailKin(person);
+  document.getElementById('btn-focus').style.display = currentView === 'explore' ? 'none' : 'block';
   document.getElementById('detail-notes').textContent = person.notes || '—';
 
   panel.classList.add('show');

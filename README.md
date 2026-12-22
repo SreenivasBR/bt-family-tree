@@ -8,8 +8,9 @@ An interactive family tree web app connecting the Bettadapura and Thangli famili
 
 ## Features
 
+- 🔎 **Explore view (default)** — search any name or nickname, see that person's details with parents and grandparents on one side and spouse, children, siblings and grandchildren on the other; click any relative to re-centre on them. Each person has a shareable link (`#p=<id>`) and the browser Back button retraces your steps
 - 🌀 **Radial view** — MindNode-style branches spreading from the center
-- 📊 **Top-down view** — classic family tree flowing by generation
+- 📊 **Full tree view** — the whole family flowing by generation
 - 🔍 **Zoom & pan** — explore the full tree freely
 - 👤 **Click any person** — see their name, relationship, birthday and family side
 - 🎂 **Birthday panel** — upcoming birthdays at a glance
@@ -62,7 +63,7 @@ git push
 - [ ] Login with Google / email (Supabase Auth)
 - [ ] Edit & delete family members
 - [ ] Photo upload per person
-- [ ] Search & highlight by name
+- [x] Search by name
 - [ ] Birthday email reminders
 - [ ] Mobile responsive layout
 - [ ] Custom domain
