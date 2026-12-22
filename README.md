@@ -13,6 +13,8 @@ An interactive family tree web app connecting the Bettadapura and Thangli famili
 - 🔍 **Zoom & pan** — explore the full tree freely
 - 👤 **Click any person** — see their name, relationship, birthday and family side
 - 🎂 **Birthday panel** — upcoming birthdays at a glance
+- 🔀 **Move a branch** — in Edit, use "Connected to" to re-attach a person (and everyone under them) to someone else
+- 🔐 **Admin sign-in** — email magic link (no password); only the admin account can delete, enforced by a Supabase row-level-security policy
 - ➕ **Add family members** — connected live via Supabase
 - 🎨 **Color coded** by family side:
   - 🟡 Gold — Bettadapura
@@ -59,8 +61,8 @@ git push
 
 ## Roadmap
 
-- [ ] Login with Google / email (Supabase Auth)
-- [ ] Edit & delete family members
+- [x] Login with email magic link (Supabase Auth)
+- [x] Edit, move & delete (admin) family members
 - [ ] Photo upload per person
 - [x] Search by name
 - [ ] Birthday email reminders

@@ -182,7 +182,7 @@
     body.explore-focus .legend { display: none; }
     body.explore-focus .detail-panel { max-height: 46vh; }
     .detail-panel.show { display: flex; flex-direction: column; }
-    .detail-panel > .detail-row, .detail-panel > #btn-focus, .detail-panel > div:last-child { order: 2; }
+    .detail-panel > .detail-row, .detail-panel > #btn-focus, .detail-panel > #btn-delete, .detail-panel > div:last-child { order: 2; }
     .detail-avatar { display: none; }
     .detail-rel { margin-bottom: 0.25rem; }
     #explore-landing { justify-content: flex-start; padding-top: 3rem; }
@@ -321,6 +321,7 @@
   <div class="detail-row"><span class="detail-label">Notes</span><span class="detail-value" id="detail-notes">—</span></div>
   <div id="detail-kin"></div>
   <button class="btn-edit" id="btn-focus" onclick="focusPerson(currentEditPerson.id)" style="display:none;">🔍 Explore from here</button>
+  <button class="btn-edit" id="btn-delete" onclick="deletePerson()" style="display:none; background:rgba(224,92,110,0.1); color:#e05c6e; border-color:rgba(224,92,110,0.3);">🗑 Delete (admin)</button>
   <div style="display:flex; gap:0.5rem; margin-top:1rem;">
     <button class="btn-edit" id="btn-edit" onclick="showEditModal()" style="flex:1;">✏️ Edit</button>
     <button class="btn-edit" id="btn-add-under" onclick="showAddUnderModal()" style="flex:1; background:rgba(92,184,92,0.1); color:#4caf7d; border-color:rgba(76,175,61,0.3);">+ Add</button>
@@ -339,6 +340,16 @@
     <div class="form-group">
       <label>Relationship</label>
       <input type="text" id="e-rel" placeholder="e.g. Son, Daughter, Wife">
+    </div>
+    <div class="form-group">
+      <label>Connected to</label>
+      <input type="hidden" id="e-parent">
+      <div id="e-parent-display" style="font-size:0.88rem; margin-bottom:0.4rem;"></div>
+      <div class="search-wrap" style="width:100%;">
+        <input type="search" id="e-parent-search" placeholder="Move under someone else — search a name…" autocomplete="off" style="border-radius:8px;">
+        <div class="search-results" id="e-parent-results"></div>
+      </div>
+      <div style="font-size:0.72rem; color:var(--muted); margin-top:0.35rem; line-height:1.4;">Moving someone takes everyone under them along. The relationship above is always relative to the person they are connected to.</div>
     </div>
     <div class="form-group">
       <label>Nickname</label>
@@ -379,6 +390,23 @@
     <div class="modal-actions">
       <button class="btn-cancel" onclick="hideEditModal()">Cancel</button>
       <button class="btn-save" onclick="updatePerson()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sign-in Modal -->
+<div class="modal-overlay" id="login-modal">
+  <div class="modal">
+    <h2>Sign in</h2>
+    <p style="font-size:0.84rem; color:var(--muted); line-height:1.5; margin-bottom:1rem;">Only needed for the family tree's admin. Enter your email and we'll send you a one-time sign-in link — no password.</p>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="login-email" placeholder="you@email.com" autocomplete="email">
+    </div>
+    <div id="login-msg" style="font-size:0.82rem; line-height:1.5; min-height:1.2rem;"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="hideLoginModal()">Close</button>
+      <button class="btn-save" id="login-send" onclick="sendLoginLink()">Email me a link</button>
     </div>
   </div>
 </div>
@@ -464,6 +492,8 @@ async function init() {
   populateParentDropdown();
   attachSearch('search-input', 'search-results');
   attachSearch('landing-search-input', 'landing-search-results');
+  attachSearch('e-parent-search', 'e-parent-results', setEditParent, canBeParentOfEdited);
+  initAuth();
   route();
   renderBirthdays();
   document.getElementById('loading').style.display = 'none';
@@ -927,14 +957,14 @@ function searchPeople(q) {
   return scored.sort((a, b) => a.score - b.score || a.p.name.localeCompare(b.p.name)).slice(0, 10).map(x => x.p);
 }
 
-function attachSearch(inputId, resultsId) {
+function attachSearch(inputId, resultsId, onChoose, filter) {
   const input = document.getElementById(inputId);
   const box = document.getElementById(resultsId);
   let results = [], active = 0;
 
   const choose = p => {
     input.value = ''; box.classList.remove('show'); input.blur();
-    focusPerson(p.id);
+    (onChoose || (x => focusPerson(x.id)))(p);
   };
   const draw = () => {
     box.innerHTML = '';
@@ -961,13 +991,14 @@ function attachSearch(inputId, resultsId) {
     box.classList.add('show');
   };
 
-  input.addEventListener('input', () => { results = searchPeople(input.value); active = 0; draw(); });
-  input.addEventListener('focus', () => { if (input.value.trim()) { results = searchPeople(input.value); draw(); } });
+  const find = () => searchPeople(input.value).filter(p => !filter || filter(p));
+  input.addEventListener('input', () => { results = find(); active = 0; draw(); });
+  input.addEventListener('focus', () => { if (input.value.trim()) { results = find(); draw(); } });
   input.addEventListener('blur', () => setTimeout(() => box.classList.remove('show'), 150));
   input.addEventListener('keydown', e => {
     if (e.key === 'ArrowDown') { active = Math.min(active + 1, results.length - 1); draw(); e.preventDefault(); }
     else if (e.key === 'ArrowUp') { active = Math.max(active - 1, 0); draw(); e.preventDefault(); }
-    else if (e.key === 'Enter' && results[active]) { choose(results[active]); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (results[active]) choose(results[active]); }
     else if (e.key === 'Escape') { input.value = ''; box.classList.remove('show'); input.blur(); }
   });
 }
@@ -1015,6 +1046,7 @@ function showDetail(person) {
   renderDetailKin(person);
   document.getElementById('btn-focus').style.display = currentView === 'explore' ? 'none' : 'block';
   document.getElementById('detail-notes').textContent = person.notes || '—';
+  document.getElementById('btn-delete').style.display = isAdmin ? 'block' : 'none';
 
   panel.classList.add('show');
 }
@@ -1156,6 +1188,7 @@ function showEditModal() {
   document.getElementById('e-email').value = p.email || '';
   document.getElementById('e-notes').value = p.notes || '';
   document.getElementById('e-alive').value = p.is_alive === false ? 'false' : 'true';
+  setEditParent(peopleById[p.parent_id] || null);
   document.getElementById('edit-modal').classList.add('show');
 }
 
@@ -1178,18 +1211,146 @@ async function updatePerson() {
     notes:        document.getElementById('e-notes').value.trim(),
     is_alive:     document.getElementById('e-alive').value === 'true',
   };
+  // Only send the connection when it was actually changed (a move)
+  const current = allPeople.find(p => String(p.id) === String(id));
+  const newParent = document.getElementById('e-parent').value;
+  if (current && newParent && String(newParent) !== String(current.parent_id || '')) {
+    const target = allPeople.find(p => String(p.id) === newParent);
+    if (!target || !canBeParentOfEdited(target)) { alert('That person cannot be chosen here.'); return; }
+    updates.parent_id = target.id;
+  }
 
   const { error } = await supabase.from('people').update(updates).eq('id', id);
   if (error) { alert('Error saving: ' + error.message); return; }
 
   // Update local data
-  const idx = allPeople.findIndex(p => p.id === id);
+  const idx = allPeople.findIndex(p => String(p.id) === String(id));
   if (idx >= 0) allPeople[idx] = { ...allPeople[idx], ...updates };
 
   hideEditModal();
   closeDetail();
   renderTree();
   renderBirthdays();
+}
+
+// ── Moving a person (and everyone under them) ────────────────────
+function descendantIds(id) {
+  const out = new Set(); const stack = [id];
+  while (stack.length) {
+    const cur = stack.pop();
+    allPeople.forEach(p => { if (String(p.parent_id) === String(cur) && !out.has(p.id)) { out.add(p.id); stack.push(p.id); } });
+  }
+  return out;
+}
+function canBeParentOfEdited(p) {
+  const id = document.getElementById('e-id').value;
+  return String(p.id) !== String(id) && !descendantIds(id).has(p.id);   // never under yourself or your own branch
+}
+function setEditParent(p) {
+  document.getElementById('e-parent').value = p ? p.id : '';
+  const d = document.getElementById('e-parent-display');
+  d.textContent = p ? displayName(p) : '— Top of the tree —';
+  const original = currentEditPerson && String(currentEditPerson.parent_id || '') === String(p ? p.id : '');
+  d.style.color = original ? 'var(--text)' : '#4caf7d';
+  if (!original && p) d.textContent += '  (will move here when you save)';
+}
+
+// ── Sign-in (email magic link) and admin-only delete ─────────────
+// Who counts as admin is decided inside Supabase (the is_admin() function and
+// the delete policy on the people table). This page only asks.
+let isAdmin = false;
+let currentUser = null;
+
+async function initAuth() {
+  supabase.auth.onAuthStateChange((event, session) => {
+    // Defer: Supabase calls must not run inside this callback
+    setTimeout(() => applySession(session), 0);
+  });
+  const { data } = await supabase.auth.getSession();
+  applySession(data && data.session);
+}
+
+async function applySession(session) {
+  currentUser = session ? session.user : null;
+  let admin = false;
+  if (currentUser) {
+    const { data, error } = await supabase.rpc('is_admin');
+    admin = !error && data === true;
+  }
+  isAdmin = admin;
+  const banner = document.getElementById('auth-banner');
+  banner.textContent = '';
+  const label = document.createElement('span');
+  const link = document.createElement('a');
+  if (currentUser) {
+    label.textContent = isAdmin ? '★ Admin' : '✓ Signed in';
+    label.title = currentUser.email || '';
+    link.textContent = 'Sign out';
+    link.onclick = async () => { await supabase.auth.signOut(); };
+    hideLoginModal();
+  } else {
+    label.textContent = '👁 Guest';
+    link.textContent = 'Sign in';
+    link.onclick = showLoginModal;
+  }
+  banner.appendChild(label); banner.appendChild(link);
+  document.getElementById('btn-delete').style.display = isAdmin ? 'block' : 'none';
+}
+
+function showLoginModal() {
+  document.getElementById('login-msg').textContent = '';
+  document.getElementById('login-send').disabled = false;
+  document.getElementById('login-modal').classList.add('show');
+  document.getElementById('login-email').focus();
+}
+function hideLoginModal() { document.getElementById('login-modal').classList.remove('show'); }
+
+async function sendLoginLink() {
+  const email = document.getElementById('login-email').value.trim();
+  const msg = document.getElementById('login-msg');
+  if (!email) { msg.style.color = '#e05c6e'; msg.textContent = 'Please enter your email.'; return; }
+  const btn = document.getElementById('login-send');
+  btn.disabled = true;
+  msg.style.color = 'var(--muted)'; msg.textContent = 'Sending…';
+  const { error } = await supabase.auth.signInWithOtp({
+    email,
+    options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: false },
+  });
+  if (error) {
+    btn.disabled = false;
+    msg.style.color = '#e05c6e';
+    msg.textContent = /signups? not allowed|not found/i.test(error.message)
+      ? 'This email is not set up for sign-in. Browsing, adding and editing work without signing in.'
+      : 'Could not send the link: ' + error.message;
+    return;
+  }
+  msg.style.color = '#4caf7d';
+  msg.textContent = 'Check your inbox — open the link on this device to finish signing in.';
+}
+
+async function deletePerson() {
+  const p = currentEditPerson;
+  if (!p || !isAdmin) return;
+  const under = allPeople.filter(x => String(x.parent_id) === String(p.id));
+  if (under.length) {
+    alert(`${displayName(p)} has ${under.length} ${under.length === 1 ? 'person' : 'people'} connected under them (${under.slice(0, 4).map(displayName).join(', ')}${under.length > 4 ? '…' : ''}).\n\nMove or delete them first, so a whole branch can't be removed by accident.`);
+    return;
+  }
+  if (!confirm(`Delete ${displayName(p)} permanently? This cannot be undone.`)) return;
+
+  const { data, error } = await supabase.from('people').delete().eq('id', p.id).select();
+  if (error) { alert('Error deleting: ' + error.message); return; }
+  if (!data || !data.length) { alert('Not deleted — the database did not allow it. Only the admin account can delete.'); return; }
+
+  allPeople = allPeople.filter(x => x.id !== p.id);
+  populateParentDropdown();
+  renderBirthdays();
+  closeDetail();
+  if (String(focusId) === String(p.id)) {
+    if (p.parent_id) focusPerson(p.parent_id); else goHome();
+  } else {
+    renderTree();
+  }
 }
 
 window.addEventListener('resize', renderTree);
