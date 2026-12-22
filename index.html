@@ -128,6 +128,8 @@
   .kin-chip { background: var(--gold-dim); color: var(--text); border: 0.5px solid var(--border); border-radius: 100px; padding: 0.28rem 0.7rem; font-size: 0.76rem; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
   .kin-chip:hover { border-color: var(--gold); color: var(--gold); }
 
+  .landing-birthdays { display: none; }   /* phones only; laptops use the corner panel */
+
   .explore-hint { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%); z-index: 90; font-size: 0.74rem; color: var(--muted); display: none; white-space: nowrap; }
   body.explore-focus .explore-hint { display: block; }
   body.explore-focus .birthday-panel { display: none; }
@@ -185,7 +187,7 @@
     .detail-panel > .detail-row, .detail-panel > #btn-focus, .detail-panel > #btn-delete, .detail-panel > div:last-child { order: 2; }
     .detail-avatar { display: none; }
     .detail-rel { margin-bottom: 0.25rem; }
-    #explore-landing { justify-content: flex-start; padding-top: 3rem; }
+    #explore-landing { justify-content: flex-start; padding-top: 2rem; overflow-y: auto; }
     #explore-landing h2 { font-size: 1.7rem; }
     .header-title { font-size: 1rem; }
     .header-title span { font-size: 0.65rem; }
@@ -202,7 +204,11 @@
     .legend-item { font-size: 0.65rem; }
     .legend-dot { width: 8px; height: 8px; }
 
-    /* Birthday panel — hide on mobile to save space */
+    /* Birthdays — shown as a card on the search page instead of the corner panel */
+    .landing-birthdays { display: block; flex-shrink: 0; width: min(420px, 90vw); margin-top: 1.25rem; padding: 1rem 1.25rem; text-align: left; background: var(--surface); border: 0.5px solid var(--border); border-radius: 12px; }
+    .landing-birthdays h3 { font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.5rem; }
+    .landing-birthdays .bday-item { font-size: 0.9rem; padding: 0.45rem 0; }
+    body.explore-landing .legend { display: none; }
     .birthday-panel { display: none; }
 
     /* Detail panel — full width bottom sheet on mobile */
@@ -290,6 +296,10 @@
       <div class="search-results" id="landing-search-results"></div>
     </div>
     <div class="landing-starts" id="landing-starts"></div>
+    <div class="landing-birthdays" id="landing-birthdays">
+      <h3>🎂 Upcoming Birthdays</h3>
+      <div id="landing-birthday-list"></div>
+    </div>
   </div>
 </div>
 
@@ -531,6 +541,7 @@ function renderTree() {
   const exploring = currentView === 'explore';
   const focused = exploring && !!peopleById[focusId];
   document.body.classList.toggle('explore-focus', focused);
+  document.body.classList.toggle('explore-landing', exploring && !focused);
   document.getElementById('tree-svg').style.display = (exploring && !focused) ? 'none' : 'block';
   document.getElementById('explore-landing').style.display = (exploring && !focused) ? 'flex' : 'none';
   if (exploring && !focused) { renderLandingStarts(); return; }
@@ -1057,6 +1068,7 @@ function closeDetail() {
 
 function renderBirthdays() {
   const today = new Date();
+  today.setHours(0, 0, 0, 0);   // compare whole days, so a birthday today counts as today
   const upcoming = allPeople
     .filter(p => p.birthday)
     .map(p => {
@@ -1064,26 +1076,28 @@ function renderBirthdays() {
       const bday = new Date(parseInt(bparts[0]), parseInt(bparts[1]) - 1, parseInt(bparts[2]));
       const next = new Date(today.getFullYear(), bday.getMonth(), bday.getDate());
       if (next < today) next.setFullYear(today.getFullYear() + 1);
-      const days = Math.ceil((next - today) / (1000 * 60 * 60 * 24));
+      const days = Math.round((next - today) / (1000 * 60 * 60 * 24));
       return { ...p, daysUntil: days, nextBday: next };
     })
     .sort((a, b) => a.daysUntil - b.daysUntil)
     .slice(0, 5);
 
-  const list = document.getElementById('birthday-list');
+  const lists = ['birthday-list', 'landing-birthday-list'].map(id => document.getElementById(id));
+  const show = html => lists.forEach(el => { el.innerHTML = html; });
+  const esc = t => t.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);   // names are typed in by anyone
   if (upcoming.length === 0) {
-    list.innerHTML = '<div style="color:var(--muted);font-size:0.82rem;">Add birthdays to see them here</div>';
+    show('<div style="color:var(--muted);font-size:0.82rem;">Add birthdays to see them here</div>');
     return;
   }
-  list.innerHTML = upcoming.map(p => {
+  show(upcoming.map(p => {
     const bparts = p.birthday.split('-');
     const bd = new Date(parseInt(bparts[0]), parseInt(bparts[1]) - 1, parseInt(bparts[2]));
     const bdStr = bd.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     return `<div class="bday-item">
-      <span>${p.name.split(' ')[0]} <span style="font-size:0.72rem;opacity:0.6">${bdStr}</span></span>
+      <span>${esc(p.name.split(' ')[0])} <span style="font-size:0.72rem;opacity:0.6">${bdStr}</span></span>
       <span class="bday-days">${p.daysUntil === 0 ? '🎉 Today!' : `${p.daysUntil}d`}</span>
     </div>`;
-  }).join('');
+  }).join(''));
 }
 
 function populateParentDropdown() {
