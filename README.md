@@ -9,7 +9,6 @@ An interactive family tree web app connecting the Bettadapura and Thangli famili
 ## Features
 
 - 🔎 **Explore view (default)** — search any name or nickname, see that person's details with parents and grandparents on one side and spouse, children, siblings and grandchildren on the other; click any relative to re-centre on them. Each person has a shareable link (`#p=<id>`) and the browser Back button retraces your steps
-- 🌀 **Radial view** — MindNode-style branches spreading from the center
 - 📊 **Full tree view** — the whole family flowing by generation
 - 🔍 **Zoom & pan** — explore the full tree freely
 - 👤 **Click any person** — see their name, relationship, birthday and family side

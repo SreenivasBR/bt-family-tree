@@ -266,7 +266,6 @@
     </div>
     <button class="btn-toggle active" id="btn-explore" onclick="setView('explore')">Explore</button>
     <button class="btn-toggle" id="btn-tree" onclick="setView('tree')">Full Tree</button>
-    <button class="btn-toggle" id="btn-radial" onclick="setView('radial')">Radial</button>
     <div class="auth-banner" id="auth-banner"><span>👁 Guest</span><a onclick="showLoginModal()">Sign in</a></div>
     <button class="btn-add" onclick="showAddModal()">+ Add Person</button>
     <button class="btn-toggle" id="btn-theme" onclick="toggleTheme()" title="Toggle light/dark mode">🌙</button>
@@ -525,56 +524,9 @@ function renderTree() {
 
   if (currentView === 'explore') {
     renderExplore(w, h, linksGroup, nodesGroup, zoom, svg);
-  } else if (currentView === 'radial') {
-    renderRadial(root, w, h, linksGroup, nodesGroup, zoom, svg);
   } else {
     renderTopDown(root, w, h, linksGroup, nodesGroup, zoom, svg);
   }
-}
-
-function renderRadial(root, w, h, linksGroup, nodesGroup, zoom, svg) {
-  const radius = Math.min(w, h) * 0.42;
-  const tree = d3.tree().size([2 * Math.PI, radius]).separation((a, b) => (a.parent === b.parent ? 1 : 2) / a.depth);
-  const hier = d3.hierarchy(root);
-  tree(hier);
-
-  svg.call(zoom.transform, d3.zoomIdentity.translate(w / 2, h / 2));
-
-  const linkGen = d3.linkRadial().angle(d => d.x).radius(d => d.y);
-
-  linksGroup.selectAll('path').data(hier.links()).join('path')
-    .attr('class', 'link')
-    .attr('d', linkGen)
-    .attr('stroke', d => getColor(d.target.data.side))
-    .attr('stroke-width', 1.2);
-
-  const node = nodesGroup.selectAll('g').data(hier.descendants()).join('g')
-    .attr('class', 'node')
-    .attr('transform', d => `rotate(${d.x * 180 / Math.PI - 90}) translate(${d.y}, 0)`)
-    .on('click', (e, d) => showDetail(d.data));
-
-  node.append('circle')
-    .attr('r', d => d.data.name === 'Sreenivas Raman' ? 14 : 10)
-    .attr('fill', d => d.data.is_alive === false ? '#555' : getColor(d.data.side))
-    .attr('fill-opacity', d => d.data.name === 'Sreenivas Raman' ? 1 : (d.data.is_alive === false ? 0.45 : 0.75))
-    .attr('stroke', d => getColor(d.data.side))
-    .attr('stroke-opacity', 0.4);
-
-  node.append('text')
-    .attr('dy', '0.31em')
-    .attr('x', d => d.x < Math.PI === !d.children ? 16 : -16)
-    .attr('text-anchor', d => d.x < Math.PI === !d.children ? 'start' : 'end')
-    .attr('transform', d => d.x >= Math.PI ? 'rotate(180)' : null)
-    .text(d => {
-      if (d.data.name === 'virtual-root') return '';
-      const placeholders = ['Son','Daughter','Husband','Wife','Father','Mother','Brother','Sister'];
-      return placeholders.includes(d.data.name) ? '?' : d.data.name.split(' ')[0];
-    })
-    .attr('font-size', '11px')
-    .attr('fill', d => {
-      const placeholders = ['Son','Daughter','Husband','Wife','Father','Mother','Brother','Sister'];
-      return placeholders.includes(d.data.name) ? 'rgba(232,226,214,0.3)' : '#e8e2d6';
-    });
 }
 
 function renderTopDown(root, w, h, linksGroup, nodesGroup, zoom, svg) {
@@ -1023,14 +975,8 @@ function attachSearch(inputId, resultsId) {
 function setView(view) {
   currentView = view;
   document.getElementById('btn-explore').classList.toggle('active', view === 'explore');
-  document.getElementById('btn-radial').classList.toggle('active', view === 'radial');
   document.getElementById('btn-tree').classList.toggle('active', view === 'tree');
   document.getElementById('btn-focus').style.display = view === 'explore' ? 'none' : 'block';
-  // Show SVG for radial, outline div for tree
-  if (view === 'radial') {
-    document.getElementById('tree-svg').style.display = 'block';
-    document.getElementById('outline-view').style.display = 'none';
-  }
   renderTree();
 }
 
